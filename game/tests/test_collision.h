@@ -5,6 +5,7 @@
 #include <QObject>
 #include "../src/entities/Player.h"
 #include "../src/entities/Enemy.h"
+#include "../src/entities/EnemyFactory.h"
 #include "../src/entities/Bullet.h"
 #include "../src/entities/PowerUp.h"
 
@@ -26,25 +27,25 @@ private slots:
     // 测试玩家与敌机碰撞
     void testPlayerEnemyCollision() {
         Player player(QPointF(240, 600));
-        Enemy enemy(QPointF(240, 600), EnemyType::Small);
+        auto enemy = EnemyFactory::instance().create(EnemyType::Small, QPointF(240, 600));
         
-        QVERIFY(player.collidesWith(enemy));
+        QVERIFY(player.collidesWith(*enemy));
         
         // 移开敌机
-        enemy.setPosition(100, 100);
-        QVERIFY(!player.collidesWith(enemy));
+        enemy->setPosition(100, 100);
+        QVERIFY(!player.collidesWith(*enemy));
     }
     
     // 测试子弹与敌机碰撞
     void testBulletEnemyCollision() {
         Bullet bullet(QPointF(240, 300), true);
-        Enemy enemy(QPointF(240, 300), EnemyType::Medium);
+        auto enemy = EnemyFactory::instance().create(EnemyType::Medium, QPointF(240, 300));
         
-        QVERIFY(bullet.collidesWith(enemy));
+        QVERIFY(bullet.collidesWith(*enemy));
         
         // 移开子弹
         bullet.setPosition(100, 100);
-        QVERIFY(!bullet.collidesWith(enemy));
+        QVERIFY(!bullet.collidesWith(*enemy));
     }
     
     // 测试玩家与道具碰撞
@@ -63,11 +64,11 @@ private slots:
     void testEdgeCollision() {
         // 刚好接触的情况
         Player player(QPointF(100, 100));
-        Enemy enemy(QPointF(100 + player.width(), 100), EnemyType::Small);
+        auto enemy = EnemyFactory::instance().create(EnemyType::Small, QPointF(100 + player.width(), 100));
         
         // 这种情况可能碰撞也可能不碰撞，取决于碰撞盒
         // 我们只验证碰撞检测不会崩溃
-        bool collides = player.collidesWith(enemy);
+        bool collides = player.collidesWith(*enemy);
         Q_UNUSED(collides)
         QVERIFY(true);  // 只要不崩溃就通过
     }
@@ -134,22 +135,19 @@ private slots:
     void testMultipleCollisions() {
         Player player(QPointF(240, 600));
         
-        QList<Enemy*> enemies;
-        enemies.append(new Enemy(QPointF(240, 600), EnemyType::Small));  // 碰撞
-        enemies.append(new Enemy(QPointF(100, 100), EnemyType::Medium)); // 不碰撞
-        enemies.append(new Enemy(QPointF(245, 605), EnemyType::Large));  // 碰撞
+        std::vector<std::unique_ptr<Enemy>> enemies;
+        enemies.push_back(EnemyFactory::instance().create(EnemyType::Small, QPointF(240, 600)));  // 碰撞
+        enemies.push_back(EnemyFactory::instance().create(EnemyType::Medium, QPointF(100, 100))); // 不碰撞
+        enemies.push_back(EnemyFactory::instance().create(EnemyType::Large, QPointF(245, 605)));  // 碰撞
         
         int collisionCount = 0;
-        for (Enemy* enemy : enemies) {
+        for (const auto& enemy : enemies) {
             if (player.collidesWith(*enemy)) {
                 collisionCount++;
             }
         }
         
         QCOMPARE(collisionCount, 2);
-        
-        // 清理
-        qDeleteAll(enemies);
     }
 };
 
