@@ -2,6 +2,7 @@
 #define ENEMY_H
 
 #include "GameObject.h"
+#include "EnemyConfig.h"
 #include "GameConfig.h"
 
 /**
@@ -39,39 +40,33 @@ public:
     
     // 属性访问
     EnemyType type() const { return m_type; }
-    int scoreValue() const { return m_scoreValue; }
+    int scoreValue() const { return m_config.scoreValue; }
+    int maxHealth() const { return m_maxHealth; }
+    bool canFire() const { return m_config.canFire && m_fireTimer >= m_config.fireRate; }
     
     // 射击系统
-    bool canFire() const;
     void resetFireTimer();
     
     // 速度调整
     void setSpeedMultiplier(float multiplier);
+    
+    // 血量设置（用于Boss动态加血）
+    void setHealth(int health);
+    void setMaxHealth(int maxHealth);
 
 private:
-    void initByType();
-    void updateMovement(float deltaTime);
-    
-    void renderSmall(QPainter& painter);
-    void renderMedium(QPainter& painter);
-    void renderLarge(QPainter& painter);
-    void renderBoss(QPainter& painter);
     void renderHealthBar(QPainter& painter);
 
     EnemyType m_type;
-    MovementPattern m_pattern;
-    int m_scoreValue;
-    int m_maxHealth;
+    const EnemyConfig& m_config;
     
-    float m_speed;
+    int m_maxHealth;        // 当前最大血量（可能动态调整）
     float m_speedMultiplier;
     float m_time;           // 用于动画和移动模式
     float m_startX;         // 起始X位置（用于摇摆）
     
     // 射击
     float m_fireTimer;
-    float m_fireRate;
-    bool m_canFire;
     
     // Boss专用
     int m_bossPhase;
