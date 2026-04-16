@@ -24,6 +24,8 @@ set(SOURCES
     src/core/Logger.cpp
     src/entities/Player.cpp
     src/entities/Enemy.cpp
+    src/entities/EnemyStrategy.cpp
+    src/entities/EnemyFactory.cpp
     src/entities/Bullet.cpp
     src/entities/Explosion.cpp
     src/entities/PowerUp.cpp
@@ -43,6 +45,8 @@ set(HEADERS
     src/core/Logger.h
     src/entities/Player.h
     src/entities/Enemy.h
+    src/entities/EnemyStrategy.h
+    src/entities/EnemyFactory.h
     src/entities/Bullet.h
     src/entities/Explosion.h
     src/entities/PowerUp.h
