@@ -2,6 +2,7 @@
 #include "GameConfig.h"
 #include "Player.h"
 #include "Enemy.h"
+#include "EnemyFactory.h"
 #include "Bullet.h"
 #include "Explosion.h"
 #include "PowerUp.h"
@@ -327,23 +328,13 @@ void GameScene::spawnEnemy()
         return;
     }
     
-    // 根据等级决定敌机类型概率
-    float rand = randomFloat(0, 1);
-    EnemyType type;
-    
-    if (rand < 0.6f) {
-        type = EnemyType::Small;
-    } else if (rand < 0.85f) {
-        type = EnemyType::Medium;
-    } else {
-        type = EnemyType::Large;
-    }
-    
     // 随机X位置
     float x = randomFloat(50, width() - 50);
     float y = -50;
     
-    auto enemy = std::make_unique<Enemy>(QPointF(x, y), type);
+    // 工厂统一选择类型并创建敌机
+    EnemyType type = EnemyFactory::instance().selectEnemyType(m_level);
+    auto enemy = EnemyFactory::instance().create(type, QPointF(x, y));
     
     // 根据等级增加属性
     float levelMultiplier = 1.0f + (m_level - 1) * 0.1f;
@@ -358,11 +349,9 @@ void GameScene::spawnBoss()
     float x = width() / 2.0f;
     float y = -80;
     
-    auto boss = std::make_unique<Enemy>(QPointF(x, y), EnemyType::Boss);
-    
-    // Boss血量随等级增加
+    // Boss血量随等级增加，工厂统一处理血量设置
     int bossHealth = GameConfig::Enemy::Boss::HEALTH + (m_level / 5) * 10;
-    boss->setHealth(bossHealth);
+    auto boss = EnemyFactory::instance().create(EnemyType::Boss, QPointF(x, y), bossHealth);
     
     m_enemies.push_back(std::move(boss));
 }
